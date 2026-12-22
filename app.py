@@ -71,7 +71,7 @@ if 'uploaded_audio' not in st.session_state:
 def analyze_text_emotion(text):
     """Analyze emotion from text"""
     try:
-        model = genai.GenerativeModel('gemini-2.5-flash')
+        model = genai.GenerativeModel('gemini-3.5-flash-lite')
         
         prompt = f"""Analyze the emotional content of the following text. Identify the primary emotion(s) and provide:
 1. Primary Emotion (e.g., happy, sad, angry, fearful, surprised, disgusted, neutral)
@@ -113,7 +113,7 @@ Respond ONLY with a valid JSON object in this exact format:
 def analyze_image_emotion(image):
     """Analyze emotion from image"""
     try:
-        model = genai.GenerativeModel('gemini-2.5-flash')
+        model = genai.GenerativeModel('gemini-3.5-flash-lite')
         
         prompt = """Analyze the facial expression and emotional state in this image. Provide:
 1. Primary Emotion detected from facial expression
@@ -150,7 +150,7 @@ Respond ONLY with a valid JSON object in this exact format:
 def analyze_audio_emotion(audio_file_path):
     """Analyze emotion from audio"""
     try:
-        model = genai.GenerativeModel('gemini-2.5-flash')
+        model = genai.GenerativeModel('gemini-3.5-flash-lite')
         
         # Upload audio file
         audio_file = genai.upload_file(path=audio_file_path)
