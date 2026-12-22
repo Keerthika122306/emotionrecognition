@@ -218,6 +218,26 @@ def get_emotion_color(emotion):
             return color
     return '#F3F4F6'
 
+def recommend_music(emotion):
+    """Suggest music for the detected emotion (rule-based)"""
+    moods = {
+        ("happy", "joy"): ["upbeat feel good songs", "happy dance songs"],
+        ("sad",): ["comforting uplifting songs", "soft acoustic songs"],
+        ("ang",): ["calming instrumental music", "relaxing piano music"],
+        ("fear", "anx"): ["soothing meditation music", "calm nature sounds"],
+        ("surpris",): ["energetic pop songs", "new trending songs"],
+        ("disgust",): ["light refreshing music", "mellow indie songs"],
+    }
+    queries = ["lofi chill music", "easy listening songs"]
+    for keys, value in moods.items():
+        if any(k in emotion.lower() for k in keys):
+            queries = value
+            break
+    st.markdown("### 🎵 Music Recommendations")
+    for q in queries:
+        url = "https://www.youtube.com/results?search_query=" + q.replace(" ", "+")
+        st.markdown(f"- [{q.title()}]({url})")
+
 def display_results(result):
     """Display emotion analysis results"""
     if result is None:
@@ -268,6 +288,8 @@ def display_results(result):
         for idx, char in enumerate(result['vocalCharacteristics']):
             with cols[idx % 3]:
                 st.warning(char)
+    
+    recommend_music(result['primaryEmotion'])
     
     # Detailed analysis
     if 'analysis' in result:
