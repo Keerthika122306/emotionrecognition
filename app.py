@@ -104,10 +104,10 @@ Respond ONLY with a valid JSON object in this exact format:
         return result
         
     except json.JSONDecodeError as e:
-        st.error(f"Error parsing response: {str(e)}")
+        st.error(f"Error parsing response ({type(e).__name__}). Please try again.")
         return None
     except Exception as e:
-        st.error(f"Error analyzing text: {str(e)}")
+        st.error(f"Error analyzing text ({type(e).__name__}). Please try again.")
         return None
 
 def analyze_image_emotion(image):
@@ -144,7 +144,7 @@ Respond ONLY with a valid JSON object in this exact format:
         return result
         
     except Exception as e:
-        st.error(f"Error analyzing image: {str(e)}")
+        st.error(f"Error analyzing image ({type(e).__name__}). Please try again.")
         return None
 
 def analyze_audio_emotion(audio_file_path):
@@ -152,8 +152,12 @@ def analyze_audio_emotion(audio_file_path):
     try:
         model = genai.GenerativeModel('gemini-3.5-flash-lite')
         
-        # Upload audio file
-        audio_file = genai.upload_file(path=audio_file_path)
+        # Send the audio inside the request (no separate upload)
+        ext = os.path.splitext(audio_file_path)[1].lower()
+        mime_types = {".wav": "audio/wav", ".mp3": "audio/mp3",
+                      ".ogg": "audio/ogg", ".m4a": "audio/mp4"}
+        with open(audio_file_path, "rb") as f:
+            audio_file = {"mime_type": mime_types.get(ext, "audio/wav"), "data": f.read()}
         
         prompt = """Analyze the emotional content and tone from this audio. Provide:
 1. Primary Emotion detected
@@ -184,13 +188,10 @@ Respond ONLY with a valid JSON object in this exact format:
         result['timestamp'] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         result['type'] = 'audio'
         
-        # Clean up uploaded file
-        genai.delete_file(audio_file.name)
-        
         return result
         
     except Exception as e:
-        st.error(f"Error analyzing audio: {str(e)}")
+        st.error(f"Error analyzing audio ({type(e).__name__}). Please try again.")
         return None
 
 def get_emotion_color(emotion):
