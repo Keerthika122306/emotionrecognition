@@ -273,7 +273,6 @@ def display_results(result):
         st.markdown("### 📝 Detailed Analysis")
         st.write(result['analysis'])
 
-st.info("Live microphone recording is not supported in online deployment. Please upload an audio file.")
 
 
 # Main App
@@ -344,29 +343,14 @@ def main():
         
         with col1:
             st.markdown("##### 🎙️ Record Audio")
-            duration = st.slider("Recording duration (seconds):", 3, 10, 5, key="duration_slider")
-            
-            if st.button("🔴 Start Recording", key="start_recording"):
-                recording, sample_rate = record_audio(duration)
-                
-                # Save to temporary file
-                with tempfile.NamedTemporaryFile(delete=False, suffix='.wav') as tmp_file:
-                    write(tmp_file.name, sample_rate, recording)
-                    st.session_state.recorded_audio = tmp_file.name
-                    st.audio(tmp_file.name, format='audio/wav')
-            
-            if st.session_state.recorded_audio and st.button("🔍 Analyze Recording", key="analyze_recording"):
+            recorded = st.audio_input("Record your voice")
+
+            if recorded and st.button("🔍 Analyze Recording", key="analyze_recording"):
+                with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp:
+                    tmp.write(recorded.getvalue())
                 with st.spinner("Analyzing voice emotions..."):
-                    result = analyze_audio_emotion(st.session_state.recorded_audio)
-                    if result:
-                        display_results(result)
-                    
-                    # Clean up temp file
-                    try:
-                        os.unlink(st.session_state.recorded_audio)
-                        st.session_state.recorded_audio = None
-                    except:
-                        pass
+                    display_results(analyze_audio_emotion(tmp.name))
+                os.unlink(tmp.name)
         
         with col2:
             st.markdown("##### 📤 Upload Audio")
