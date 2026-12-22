@@ -1,5 +1,6 @@
 
 import streamlit as st
+from urllib.parse import quote_plus
 import google.generativeai as genai
 import cv2
 import numpy as np
@@ -81,8 +82,11 @@ def analyze_text_emotion(text):
 
 Text: "{text}"
 
+Language rule: judge the language by the words, not the alphabet. Tamil typed in English letters (Tanglish), e.g. "enaku romba kashtama iruku" or "naan today semma happy", is "Tamil", even if mixed with some English words. Likewise Hinglish is "Hindi".
+
 Respond ONLY with a valid JSON object in this exact format:
 {{
+    "language": "English name of the language the user wrote or spoke (Tamil, Hindi, Korean etc., also if typed in English letters)",
     "primaryEmotion": "emotion name",
     "confidence": 85,
     "secondaryEmotions": ["emotion1", "emotion2"],
@@ -123,6 +127,7 @@ def analyze_image_emotion(image):
 
 Respond ONLY with a valid JSON object in this exact format:
 {
+    "language": "English name of the language the user wrote or spoke (Tamil, Hindi, Korean etc., also if typed in English letters)",
     "primaryEmotion": "emotion name",
     "confidence": 85,
     "facialFeatures": ["feature1", "feature2", "feature3"],
@@ -141,6 +146,7 @@ Respond ONLY with a valid JSON object in this exact format:
         result = json.loads(result_text)
         result['timestamp'] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         result['type'] = 'image'
+        result['language'] = st.session_state.get('photo_language', 'English')
         return result
         
     except Exception as e:
@@ -169,6 +175,7 @@ This is a speech audio file. Analyze both the content and vocal characteristics.
 
 Respond ONLY with a valid JSON object in this exact format:
 {
+    "language": "English name of the language the user wrote or spoke (Tamil, Hindi, Korean etc., also if typed in English letters)",
     "primaryEmotion": "emotion name",
     "confidence": 85,
     "vocalCharacteristics": ["characteristic1", "characteristic2"],
@@ -218,7 +225,7 @@ def get_emotion_color(emotion):
             return color
     return '#F3F4F6'
 
-def recommend_music(emotion):
+def recommend_music(emotion, language="English"):
     """Suggest music for the detected emotion (rule-based)"""
     moods = {
         ("happy", "joy"): ["upbeat feel good songs", "happy dance songs"],
@@ -235,7 +242,8 @@ def recommend_music(emotion):
             break
     st.markdown("### 🎵 Music Recommendations")
     for q in queries:
-        url = "https://www.youtube.com/results?search_query=" + q.replace(" ", "+")
+        q = f"{language} {q}"
+        url = "https://www.youtube.com/results?search_query=" + quote_plus(q)
         st.markdown(f"- [{q.title()}]({url})")
 
 def display_results(result):
@@ -289,7 +297,7 @@ def display_results(result):
             with cols[idx % 3]:
                 st.warning(char)
     
-    recommend_music(result['primaryEmotion'])
+    recommend_music(result['primaryEmotion'], result.get('language', 'English'))
     
     # Detailed analysis
     if 'analysis' in result:
@@ -326,6 +334,7 @@ def main():
     # Facial Analysis Tab
     with tab2:
         st.markdown("#### Analyze Emotions from Facial Expression")
+        st.selectbox("Song language", ["English", "Tamil", "Hindi", "Telugu", "Malayalam", "Kannada", "Korean"], key="photo_language")
         
         col1, col2 = st.columns(2)
         
